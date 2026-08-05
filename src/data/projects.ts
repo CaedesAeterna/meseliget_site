@@ -16,6 +16,7 @@ export type Project = {
   href?: string
   hrefLabel?: string
   youtube?: boolean // show the YouTube channel link on the detail page
+  video?: string // a specific YouTube video for this project
   meta?: string // extra note (locations, funding, …)
 }
 
@@ -59,6 +60,7 @@ export const PROJECTS: Project[] = [
     summary:
       'Segítő videók és podcast ADHD témában — hiteles, magyar nyelvű tudás a szülőknek.',
     youtube: true,
+    video: 'https://www.youtube.com/watch?v=WKemZ15b_ZA',
     body: [
       'Az ADHD-val kapcsolatos tudás világszinten is gyerekcipőben jár, Magyarországon pedig ebből következően nagyon kevés anyag érhető el. A szülők gyakran elkeseredettek, mert keveset tudnak az ADHD-ról, és a megoldásokat sem ismerik, mégis nekik kell nap mint nap megküzdeniük a helyzettel.',
       'Hisszük, hogy ha az ADHD-s gyermeket nevelő szülők megértik ennek az állapotnak a mibenlétét, az elfogadást is generál bennük, ami segíti a családokat a megfelelő megküzdési stratégiák kialakításában. Célunk, hogy a családokat tudással, rálátással és jó gyakorlatokkal ruházzuk fel a gyermeknevelés és a saját életvezetésük terén — így reziliensebbé válhatnak a kihívásokkal szemben.',

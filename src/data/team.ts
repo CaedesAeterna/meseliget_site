@@ -9,6 +9,10 @@ import busPipiczDorottya from '../assets/team/bus-pipicz-dorottya.jpg'
 import kisBalint from '../assets/team/kis-balint.jpg'
 import mucskaViktoria from '../assets/team/mucska-viktoria.jpg'
 
+// A professional material (usually a YouTube video/podcast). `href` may be
+// absent when something is announced but not yet published ("hamarosan").
+export type MediaLink = { label: string; href?: string }
+
 export type Member = {
   slug: string
   name: string
@@ -17,6 +21,7 @@ export type Member = {
   bio: string[]
   motto?: string
   photo: string
+  videos?: MediaLink[] // "Szakmai anyagok" on the profile
 }
 
 export const TEAM: Member[] = [
@@ -34,6 +39,9 @@ export const TEAM: Member[] = [
     ],
     motto: 'Semmi sem állandó, csak a változás.',
     photo: lendekReka,
+    videos: [
+      { label: 'Hatékony kommunikáció (videó)', href: 'https://www.youtube.com/watch?v=2MoHWwL9YvI' },
+    ],
   },
   {
     slug: 'hegedus-julianna',
@@ -74,6 +82,7 @@ export const TEAM: Member[] = [
     motto:
       'Miért legyek én tisztességes? Kiterítenek úgyis. Miért ne legyek tisztességes? Kiterítenek úgyis. (József Attila)',
     photo: busPipiczDorottya,
+    videos: [{ label: 'ADHD podcast — hamarosan' }],
   },
   {
     slug: 'kis-balint',
