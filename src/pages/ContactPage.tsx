@@ -20,6 +20,7 @@ export default function ContactPage() {
   const phone = t('contact.phone')
   const phoneHref = t('contact.phoneHref')
   const facebook = t('contact.facebook')
+  const youtube = t('contact.youtube')
 
   return (
     <>
@@ -44,6 +45,11 @@ export default function ContactPage() {
                   facebook.com/meseligetalapitvany
                 </a>
               </Row>
+              <Row icon={<IconYt />}>
+                <a href={youtube} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
+                  youtube.com/@meseligetalapitvany421
+                </a>
+              </Row>
             </ul>
           </div>
 
@@ -65,15 +71,26 @@ export default function ContactPage() {
                 <dd>{t('contact.founded')}</dd>
               </div>
             </dl>
-            <a
-              href={facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-aqua px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-aqua-dark"
-            >
-              <IconFb />
-              Kövess minket Facebookon
-            </a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href={facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-aqua px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-aqua-dark"
+              >
+                <IconFb />
+                Facebook
+              </a>
+              <a
+                href={youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-coral-dark"
+              >
+                <IconYt />
+                YouTube
+              </a>
+            </div>
           </div>
         </Container>
       </section>
@@ -108,6 +125,13 @@ function IconFb() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
       <path d="M13 22v-8h2.7l.4-3H13V9c0-.9.3-1.5 1.6-1.5H16V4.8c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9V11H7.5v3H10v8z" />
+    </svg>
+  )
+}
+function IconYt() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
+      <path d="M23 12s0-3.2-.4-4.7a2.5 2.5 0 0 0-1.8-1.8C19.3 5 12 5 12 5s-7.3 0-8.8.5A2.5 2.5 0 0 0 1.4 7.3C1 8.8 1 12 1 12s0 3.2.4 4.7a2.5 2.5 0 0 0 1.8 1.8C4.7 19 12 19 12 19s7.3 0 8.8-.5a2.5 2.5 0 0 0 1.8-1.8C23 15.2 23 12 23 12zM9.8 15.3V8.7l6.2 3.3-6.2 3.3z" />
     </svg>
   )
 }

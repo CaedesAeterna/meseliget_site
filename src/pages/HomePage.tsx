@@ -3,6 +3,7 @@ import HeroSlider from '../components/HeroSlider'
 import PartnerStrip from '../components/PartnerStrip'
 import { Container, SectionHeading, pillButton, Arrow } from '../components/ui'
 import heartCollage from '../assets/content/heart-collage.png'
+import jurtasuliImg from '../assets/content/jurtasuli.jpg'
 
 const SERVICES = [
   {
@@ -39,6 +40,40 @@ export default function HomePage() {
     <>
       {/* Hero slider — the wide photo-collage banners. */}
       <HeroSlider />
+
+      {/* Featured new project — Jurtasuli, Érd (moved from the Rólunk page). */}
+      <section className="bg-mint">
+        <Container className="grid items-center gap-10 py-16 lg:grid-cols-2">
+          <div className="order-2 overflow-hidden rounded-3xl shadow-sm ring-1 ring-black/5 lg:order-1">
+            <img src={jurtasuliImg} alt="Jurtasuli — Érd" className="block h-full w-full object-cover" />
+          </div>
+          <div className="order-1 lg:order-2">
+            <span className="inline-block rounded-full bg-coral/15 px-4 py-1 font-display text-sm font-semibold uppercase tracking-wide text-coral-dark">
+              Új projekt — 2025
+            </span>
+            <div className="mt-3">
+              <SectionHeading>Jurtasuli — Érd</SectionHeading>
+            </div>
+            <p className="mt-4 font-display text-xl font-semibold text-coral">
+              „Békén hagyott kertben békén hagyott lélek!”
+            </p>
+            <p className="mt-4 leading-relaxed text-ink/90">
+              Egy permakultúrás kertben álló jurta ad teret a nyugodt, saját tempójú, közösségben
+              zajló tanulásnak <strong>Jurtasuli</strong> néven, Érden. Jelenleg a készülődés zajlik,
+              hogy mihamarabb elindulhassunk a teljes programunkkal.
+            </p>
+            <a
+              href="https://jurtasulierd.hu/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={pillButton('mt-8')}
+            >
+              jurtasulierd.hu
+              <Arrow />
+            </a>
+          </div>
+        </Container>
+      </section>
 
       {/* Intro — why choose us. */}
       <section className="bg-white">

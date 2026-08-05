@@ -30,6 +30,7 @@ export default {
     phone: '+36 30 623 2646',
     phoneHref: '+36306232646',
     facebook: 'https://www.facebook.com/meseligetalapitvany',
+    youtube: 'https://www.youtube.com/@meseligetalapitvany421',
     taxId: '19233882-1-42',
     bank: '10402283-50526854-77851016',
     founded: '2020',

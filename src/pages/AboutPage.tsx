@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Container, PageHero, SectionHeading, pillButton, Arrow } from '../components/ui'
 import aboutImg from '../assets/content/about.jpg'
-import jurtasuliImg from '../assets/content/jurtasuli.jpg'
 
 export default function AboutPage() {
   return (
@@ -41,36 +40,7 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* Highlighted new project. */}
       <section className="bg-mint">
-        <Container className="grid items-center gap-10 py-16 lg:grid-cols-2">
-          <div className="order-2 overflow-hidden rounded-3xl shadow-sm ring-1 ring-black/5 lg:order-1">
-            <img src={jurtasuliImg} alt="Jurtasuli — Érd" className="block h-full w-full object-cover" />
-          </div>
-          <div className="order-1 lg:order-2">
-            <SectionHeading>Új projekt — 2025</SectionHeading>
-            <p className="mt-4 font-display text-xl font-semibold text-coral">
-              „Békén hagyott kertben békén hagyott lélek!”
-            </p>
-            <p className="mt-4 leading-relaxed text-ink/90">
-              Egy permakultúrás kertben álló jurta ad teret a nyugodt, saját tempójú, közösségben
-              zajló tanulásnak <strong>Jurtasuli</strong> néven, Érden. Jelenleg a készülődés zajlik,
-              hogy mihamarabb elindulhassunk a teljes programunkkal.
-            </p>
-            <a
-              href="https://jurtasulierd.hu/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={pillButton('mt-8')}
-            >
-              jurtasulierd.hu
-              <Arrow />
-            </a>
-          </div>
-        </Container>
-      </section>
-
-      <section className="bg-white">
         <Container className="py-16 text-center">
           <SectionHeading center>Ismerd meg a csapatunkat</SectionHeading>
           <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-ink/80">

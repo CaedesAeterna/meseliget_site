@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import meseligetLogo from '../assets/logo/meseliget-logo.png'
+import { TEAM } from '../data/team'
+import { PROJECTS } from '../data/projects'
 
 type NavChild = { to: string; label: string }
 type NavItem = { to: string; key: string; children?: NavChild[] }
@@ -16,14 +18,7 @@ const NAV: NavItem[] = [
   {
     to: '/csapatunk',
     key: 'nav.team',
-    children: [
-      { to: '/csapatunk', label: 'Lendek Réka' },
-      { to: '/csapatunk', label: 'Hegedűs Julianna' },
-      { to: '/csapatunk', label: 'Csizmazia Katalin' },
-      { to: '/csapatunk', label: 'Bús-Pipicz Dorottya' },
-      { to: '/csapatunk', label: 'Kis Bálint' },
-      { to: '/csapatunk', label: 'Mucska Viktória' },
-    ],
+    children: TEAM.map((m) => ({ to: `/csapatunk/${m.slug}`, label: m.name })),
   },
   {
     to: '/foglalkozasok',
@@ -37,14 +32,7 @@ const NAV: NavItem[] = [
   {
     to: '/projektek',
     key: 'nav.projects',
-    children: [
-      { to: '/projektek', label: 'Rogers Jurtasuli' },
-      { to: '/projektek', label: 'Erasmus+ ECA projekt' },
-      { to: '/projektek', label: 'Szülő2025' },
-      { to: '/projektek', label: 'Kreatív Kaláka' },
-      { to: '/projektek', label: 'Szülők a természetben & közösségben' },
-      { to: '/projektek', label: 'Komplex edukációs terv Családoknak' },
-    ],
+    children: PROJECTS.map((p) => ({ to: `/projektek/${p.slug}`, label: p.title })),
   },
   { to: '/kiadvanyok', key: 'nav.publications' },
   { to: '/tarskozossegek', key: 'nav.partners' },
@@ -205,6 +193,7 @@ function SiteFooter() {
     phone: t('contact.phone'),
     phoneHref: t('contact.phoneHref'),
     facebook: t('contact.facebook'),
+    youtube: t('contact.youtube'),
     taxId: t('contact.taxId'),
     bank: t('contact.bank'),
   }
@@ -250,17 +239,30 @@ function SiteFooter() {
         {/* Kövess minket */}
         <div className="space-y-4">
           <FooterHeading>{t('footer.followTitle')}</FooterHeading>
-          <a
-            href={c.facebook}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-aqua px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-white"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
-              <path d="M13 22v-8h2.7l.4-3H13V9c0-.9.3-1.5 1.6-1.5H16V4.8c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9V11H7.5v3H10v8z" />
-            </svg>
-            Facebook
-          </a>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={c.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-aqua px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-white"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
+                <path d="M13 22v-8h2.7l.4-3H13V9c0-.9.3-1.5 1.6-1.5H16V4.8c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9V11H7.5v3H10v8z" />
+              </svg>
+              Facebook
+            </a>
+            <a
+              href={c.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-coral-dark"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
+                <path d="M23 12s0-3.2-.4-4.7a2.5 2.5 0 0 0-1.8-1.8C19.3 5 12 5 12 5s-7.3 0-8.8.5A2.5 2.5 0 0 0 1.4 7.3C1 8.8 1 12 1 12s0 3.2.4 4.7a2.5 2.5 0 0 0 1.8 1.8C4.7 19 12 19 12 19s7.3 0 8.8-.5a2.5 2.5 0 0 0 1.8-1.8C23 15.2 23 12 23 12zM9.8 15.3V8.7l6.2 3.3-6.2 3.3z" />
+              </svg>
+              YouTube
+            </a>
+          </div>
         </div>
       </div>
 
