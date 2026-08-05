@@ -5,6 +5,7 @@ import AboutPage from './pages/AboutPage'
 import TeamPage from './pages/TeamPage'
 import TeamMemberPage from './pages/TeamMemberPage'
 import ActivitiesPage from './pages/ActivitiesPage'
+import ActivityDetailPage from './pages/ActivityDetailPage'
 import ProjectsPage from './pages/ProjectsPage'
 import ProjectDetailPage from './pages/ProjectDetailPage'
 import PublicationsPage from './pages/PublicationsPage'
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/csapatunk" element={<TeamPage />} />
           <Route path="/csapatunk/:slug" element={<TeamMemberPage />} />
           <Route path="/foglalkozasok" element={<ActivitiesPage />} />
+          <Route path="/foglalkozasok/:slug" element={<ActivityDetailPage />} />
           <Route path="/projektek" element={<ProjectsPage />} />
           <Route path="/projektek/:slug" element={<ProjectDetailPage />} />
           <Route path="/kiadvanyok" element={<PublicationsPage />} />

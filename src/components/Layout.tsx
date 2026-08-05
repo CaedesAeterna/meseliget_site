@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import meseligetLogo from '../assets/logo/meseliget-logo.png'
 import { TEAM } from '../data/team'
 import { PROJECTS } from '../data/projects'
+import { ACTIVITIES } from '../data/activities'
 
 type NavChild = { to: string; label: string }
 type NavItem = { to: string; key: string; children?: NavChild[] }
@@ -23,11 +24,7 @@ const NAV: NavItem[] = [
   {
     to: '/foglalkozasok',
     key: 'nav.activities',
-    children: [
-      { to: '/foglalkozasok', label: 'Kreatív Kamasz Kaláka' },
-      { to: '/foglalkozasok', label: 'Pedagógus programok' },
-      { to: '/foglalkozasok', label: 'Családi élményprogramok' },
-    ],
+    children: ACTIVITIES.map((a) => ({ to: `/foglalkozasok/${a.slug}`, label: a.title })),
   },
   {
     to: '/projektek',
