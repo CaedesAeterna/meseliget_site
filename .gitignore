@@ -9,6 +9,11 @@ node_modules
 # build output
 dist
 
+# CMS admin config (holds the bcrypt password hash — never commit) + transient writes
+server/config.php
+meseliget-cms-config.php
+server/media/*.tmp
+
 # logs
 *.log
 npm-debug.log*

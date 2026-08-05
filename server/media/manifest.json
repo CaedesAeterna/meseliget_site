@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "updatedAt": "2026-08-05T00:00:00+00:00",
+  "hero": [
+    {
+      "image": "hero/hero-1.jpg",
+      "alt": ""
+    },
+    {
+      "image": "hero/hero-2.jpg",
+      "alt": ""
+    },
+    {
+      "image": "hero/hero-3.jpg",
+      "alt": ""
+    }
+  ],
+  "books": [
+    {
+      "id": "kepzeld-el",
+      "title": "Képzeld el! — Tanítás a képzelet erejével",
+      "author": "Kieran Egan",
+      "cover": "books/kepzeld-el-cover.png",
+      "blurb": [
+        "A Grawemeyer Award-díjnyertes kanadai pedagógus, Kieran Egan megmutatja, hogyan lehet átalakítani a diákok tanulását, és hogyan segíthetünk nekik értelmesebben és kreatívabban gondolkodni. Ennek a folyamatnak a középpontjában a képzelőerő áll — egy hatékony tanulási folyamat mozgatórugója.",
+        "A könyv rávilágít arra, hogyan működik a gyerekek képzelete a tanulás alatt, és hogyan fejleszti a kognitív eszközök megszerzése a tanulás hatékonyságát. Széleskörűen alkalmazható oktatási eszköztárat kínál — mese, ritmus, dráma, ellentétek, elbeszélés —, és különböző korosztályokra, tantárgyakra kidolgozott leckevázlatokat is bemutat."
+      ],
+      "price": null
+    }
+  ]
+}

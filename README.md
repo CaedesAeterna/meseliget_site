@@ -3,9 +3,11 @@
 A React remake of [meseligetalapitvany.hu](https://meseligetalapitvany.hu) (currently a
 WordPress "Total" theme site), rebuilt on the **same stack as the ECA project** so it can
 eventually replace the WordPress install. Designed to keep the original look — the soft
-mint/aqua palette, warm coral hero wordmark, Oswald headings — while being a fast, static,
-database-free site. **Book purchasing (könyvvásárlás) is planned** and the Kiadványok page is
-already structured for it.
+mint/aqua palette, warm coral hero wordmark, Oswald headings — while being a fast, mostly
+static, **database-free** site. The homepage **hero slider** and the **book catalogue** are
+editable through a tiny flat-file PHP CMS (`server/`, no database — see `server/README-cms.md`);
+the app fetches its content at runtime. **Book purchasing (könyvvásárlás) is planned** and the
+Kiadványok page is already structured for it.
 
 ## Stack (identical to ECA_project)
 - **Vite 8 + React 19 + TypeScript**, built to a static `dist/`.
@@ -35,28 +37,46 @@ Decoded from the WordPress Customizer CSS:
 src/
 ├── App.tsx                 # HashRouter + routes
 ├── i18n/                   # i18next; locales/hu.ts holds nav/footer/contact
+├── lib/manifest.ts         # fetch + types for the CMS manifest (hero + books)
 ├── components/
 │   ├── Layout.tsx          # header (logo + aqua-pill nav w/ dropdowns) + deep-teal footer
-│   ├── HeroSlider.tsx      # rotating photo-collage banner
+│   ├── HeroSlider.tsx      # rotating banner — slides come from the CMS manifest
 │   ├── PartnerStrip.tsx    # supporter logos
 │   └── ui.tsx              # Container / PageHero / SectionHeading / pill button
 ├── pages/                  # HomePage, AboutPage (Rólunk), TeamPage (Csapatunk),
 │   │                       # ActivitiesPage (Foglalkozások), ProjectsPage (Projektek),
-│   │                       # PublicationsPage (Kiadványok), PartnersPage (Társközösségek),
-│   │                       # ContactPage (Kapcsolat)
-└── assets/                 # logo/, hero/, content/, books/, partners/ (pulled from the WP site)
+│   │                       # PublicationsPage (Kiadványok) — books from the manifest,
+│   │                       # PartnersPage (Társközösségek), ContactPage (Kapcsolat)
+└── assets/                 # logo/, content/, partners/ (bundled at build time)
+
+server/                     # flat-file PHP CMS (PHP 7.4–8.3, no DB) — see README-cms.md
+├── cms.php, cms_lib.php    # the auth-protected admin endpoint + helpers
+└── media/                  # CMS-owned content: manifest.json + hero/ + books/
 ```
 Nav mirrors the WP menu. The three dropdown parents (Csapatunk / Foglalkozások / Projektek)
 point their children at the parent page for now; per-item detail pages/anchors can be added
 later without changing the nav structure. Long-form page copy lives in the page components
 (monolingual); shared chrome goes through i18n.
 
+## Editable content (CMS)
+The **hero slides** and the **book catalogue** are not hard-coded — they live in
+`server/media/manifest.json` and are edited through `server/cms.php`, a single-file,
+database-free PHP CMS (one admin user, bcrypt-in-config). The app loads the manifest at
+runtime via `src/lib/manifest.ts`, so edits appear on the next page load with no rebuild.
+Full details, the schema, and the admin/deploy model are in **`server/README-cms.md`**.
+
+In dev, `yarn dev` serves `server/media/` at `/media`; the production build copies it into
+`dist/media/` (see `vite.config.ts`). On GitHub Pages (no PHP) the site is a static snapshot
+of that manifest; the live CMS runs only once deployed to the PHP host.
+
 ## Book purchasing (planned)
-`src/pages/PublicationsPage.tsx` is built for it: books are a typed `BOOKS[]` array
-(`title/author/cover/blurb/price?`), and **"Megrendelem"** currently opens a pre-filled order
-email — a real order path until checkout exists. When commerce is added, swap that link for an
-add-to-cart / buy handler and surface `book.price`. The first title is *"Képzeld el! — Tanítás
-a képzelet erejével"* (Kieran Egan).
+The Kiadványok page renders books from the manifest, and **"Megrendelem"** currently opens a
+pre-filled order email — a real order path until checkout exists. Each book carries an optional
+`price` (shown when set, otherwise a "coming soon" note). Online purchase needs an **order
+store** — that is when a database enters (MySQL is already in the tárhely.hu plan), sitting
+beside the flat-file CMS with a small PHP API + a Hungarian gateway (átutalás / Barion /
+SimplePay — to be decided). The first title is *"Képzeld el! — Tanítás a képzelet erejével"*
+(Kieran Egan).
 
 ## Content source & fidelity notes
 - Text and images were pulled from the live WordPress site (`wp-content/uploads/…`). The hero
@@ -65,7 +85,13 @@ a képzelet erejével"* (Kieran Egan).
   project list are in place; details can be filled in later.
 - Contact details (address, email, phone, tax id, bank, Facebook) are the site's real data.
 
-## Deployment (later)
-Not wired yet. The intended path mirrors ECA: build → FTPS upload to the cPanel docroot. Note
-**meseligetalapitvany.hu currently serves the live WordPress site**, so cutover must be
-deliberate — do not overwrite the docroot until the switch is agreed.
+## Deployment
+**Staging is live on GitHub Pages** via `.github/workflows/deploy.yml` (push to `main` → build
+→ Pages): <https://caedesaeterna.github.io/meseliget_site/>. This is a static snapshot of the
+committed manifest — no PHP/CMS runs there.
+
+**Production cutover to meseligetalapitvany.hu is a later, deliberate step.** The path mirrors
+ECA: build → FTPS to the cPanel docroot, with `media/` **excluded** from the sync so the
+CMS-owned content is never clobbered, and a one-time CMS setup on the host.
+**meseligetalapitvany.hu currently serves the live WordPress site** — do not overwrite the
+docroot until the switch is agreed.

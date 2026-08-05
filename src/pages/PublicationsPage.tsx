@@ -1,31 +1,11 @@
 import { Container, PageHero } from '../components/ui'
-import kepzeldElCover from '../assets/books/kepzeld-el-cover.png'
+import { mediaUrl, useManifest, type Book } from '../lib/manifest'
 
-// Book catalogue. Adding a book = append here. The `price`/`buy` fields are the
-// hook for the future könyvvásárlás (cart/checkout) feature — for now "Megrendelem"
-// opens a pre-filled order email, which is a real, working order path until the
-// online purchase flow is built.
-type Book = {
-  title: string
-  author: string
-  cover: string
-  blurb: string[]
-  price?: string // e.g. "4 900 Ft" — shown when set; wire to checkout later
-}
-
+// The book catalogue comes from the CMS (media/manifest.json). Adding/editing a
+// book is done in cms.php, not here. The `price` field is the hook for the
+// future könyvvásárlás (cart/checkout): for now "Megrendelem" opens a pre-filled
+// order email — a real, working order path until the online purchase flow exists.
 const ORDER_EMAIL = 'meseligetalapitvany@gmail.com'
-
-const BOOKS: Book[] = [
-  {
-    title: 'Képzeld el! — Tanítás a képzelet erejével',
-    author: 'Kieran Egan',
-    cover: kepzeldElCover,
-    blurb: [
-      'A Grawemeyer Award-díjnyertes kanadai pedagógus, Kieran Egan megmutatja, hogyan lehet átalakítani a diákok tanulását, és hogyan segíthetünk nekik értelmesebben és kreatívabban gondolkodni. Ennek a folyamatnak a középpontjában a képzelőerő áll — egy hatékony tanulási folyamat mozgatórugója.',
-      'A könyv rávilágít arra, hogyan működik a gyerekek képzelete a tanulás alatt, és hogyan fejleszti a kognitív eszközök megszerzése a tanulás hatékonyságát. Széleskörűen alkalmazható oktatási eszköztárat kínál — mese, ritmus, dráma, ellentétek, elbeszélés —, és különböző korosztályokra, tantárgyakra kidolgozott leckevázlatokat is bemutat.',
-    ],
-  },
-]
 
 function orderHref(title: string) {
   const subject = encodeURIComponent(`Könyvrendelés: ${title}`)
@@ -39,11 +19,11 @@ function BookCard({ book }: { book: Book }) {
   return (
     <article className="grid items-center gap-8 rounded-3xl border border-aqua/40 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[minmax(0,320px)_1fr]">
       <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl shadow-md ring-1 ring-black/5">
-        <img src={book.cover} alt={`${book.title} — borító`} className="block h-full w-full object-cover" />
+        <img src={mediaUrl(book.cover)} alt={`${book.title} — borító`} className="block h-full w-full object-cover" />
       </div>
       <div>
         <h3 className="font-display text-2xl font-bold text-ink">{book.title}</h3>
-        <p className="mt-1 text-brand">{book.author}</p>
+        {book.author && <p className="mt-1 text-brand">{book.author}</p>}
         <div className="mt-5 space-y-4 leading-relaxed text-ink/90">
           {book.blurb.map((p, i) => (
             <p key={i}>{p}</p>
@@ -74,6 +54,9 @@ function BookCard({ book }: { book: Book }) {
 }
 
 export default function PublicationsPage() {
+  const { data, error } = useManifest()
+  const books = data?.books ?? []
+
   return (
     <>
       <PageHero
@@ -94,9 +77,13 @@ export default function PublicationsPage() {
 
       <section className="bg-mint">
         <Container className="space-y-10 py-14">
-          {BOOKS.map((b) => (
-            <BookCard key={b.title} book={b} />
-          ))}
+          {data === null && !error ? (
+            <p className="text-center text-muted">Betöltés…</p>
+          ) : books.length === 0 ? (
+            <p className="text-center text-muted">Hamarosan új kiadványokkal jelentkezünk.</p>
+          ) : (
+            books.map((b) => <BookCard key={b.id} book={b} />)
+          )}
         </Container>
       </section>
     </>
