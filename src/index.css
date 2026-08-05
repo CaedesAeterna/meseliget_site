@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Open+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+/* Design tokens — matches the live meseligetalapitvany.hu look: a soft teal/aqua
+   accent (the WordPress "Total" theme colour), warm coral for the hero/CTAs (the
+   banner wordmark), and the gold of the tree logo. A `--color-*` token becomes a
+   Tailwind utility, e.g. `--color-brand` -> `bg-brand`/`text-brand`/`border-brand`;
+   a `--font-*` token becomes `font-display`/`font-body`. */
+@theme {
+  --color-aqua: #a2e2e5;         /* THE signature accent — buttons, nav pills, borders */
+  --color-aqua-dark: #92cbce;    /* darker teal (hover / badges) */
+  --color-brand: #45a8ad;        /* readable teal for link text & small type */
+  --color-brand-dark: #35888d;   /* hover */
+  --color-mint: #d6fcf1;         /* the site's page background (body.custom-background) */
+  --color-mint-soft: #e8faf6;    /* a lighter mint band */
+  --color-coral: #e0764f;        /* warm hero / CTA accent (banner wordmark) */
+  --color-coral-dark: #c85f3c;
+  --color-gold: #b9863c;         /* logo wordmark gold */
+  --color-ink: #2f2f2f;
+  --color-muted: #6b6b6b;
+  --color-cream: #fbf9f5;        /* warm off-white band */
+  --color-footer: #234b4d;       /* deep teal footer (#ht-colophon), white text */
+
+  --font-display: 'Oswald', system-ui, sans-serif;
+  --font-body: 'Open Sans', system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* The live site paints the whole page a soft mint (#d6fcf1) and floats white
+   content on top — that pastel wash is a big part of the meseliget look. */
+body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background-color: var(--color-mint);
+}
+
+/* Full-height column so the footer stays at the bottom on short pages. */
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Oswald reads best with a little letter-spacing for headings. */
+.font-display {
+  letter-spacing: 0.01em;
+}

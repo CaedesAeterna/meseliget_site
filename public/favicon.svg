@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#d6fcf1"/>
+  <!-- little stylised tree, echoing the Meseliget logo -->
+  <rect x="30" y="34" width="4" height="20" rx="2" fill="#b9863c"/>
+  <circle cx="32" cy="24" r="12" fill="#6cbf57"/>
+  <circle cx="22" cy="30" r="8" fill="#8fd06f"/>
+  <circle cx="42" cy="30" r="8" fill="#4aa94a"/>
+  <circle cx="32" cy="16" r="7" fill="#a2e2e5"/>
+</svg>
