@@ -30,6 +30,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Auto-enables Pages on the very first run, so no manual Settings step is
+      # needed. If your account blocks token-enablement, enable it once by hand:
+      # repo Settings -> Pages -> Source = "GitHub Actions", then re-run.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
