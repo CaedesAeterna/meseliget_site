@@ -1,0 +1,72 @@
+# Build the Vite site and upload it to the cPanel host over FTPS on every push
+# to `main`. The CMS endpoint (cms.php + cms_lib.php) is bundled into the same
+# upload so it deploys too, landing at  https://<host>/cms.php .
+#
+# The CMS-owned media/ tree is deliberately NOT uploaded here. It is seeded once
+# by the separate `seed-media.yml` workflow and then owned by the CMS on the
+# server — uploads and the edited manifest.json must survive every redeploy.
+# Note this site's build copies server/media into dist/media (for GitHub Pages,
+# which has no PHP), so the step below deletes that copy before the sync.
+#
+# One-time setup:
+#   1. cPanel -> Domains: create the subdomain (e.g. uj.meseligetalapitvany.hu).
+#      The live WordPress on the main domain is left untouched.
+#   2. cPanel -> FTP Accounts: create a dedicated account whose Directory is that
+#      subdomain's document root (e.g. /home/meselig2/uj.meseligetalapitvany.hu).
+#      Because the account is jailed there, `server-dir: ./` below is correct for
+#      any subdomain name — nothing in this file needs editing.
+#   3. Repo -> Settings -> Secrets and variables -> Actions, add three secrets:
+#        FTP_SERVER    FTP hostname from cPanel "Configure FTP Client"
+#        FTP_USERNAME  the FULL username incl. domain, e.g. deploy@meseligetalapitvany.hu
+#        FTP_PASSWORD  its password
+#   4. cPanel -> MultiPHP Manager: set that domain to PHP 7.4-8.3.
+#   5. After the first deploy, open https://<subdomain>/cms.php once and create
+#      the admin account (the setup page self-disables afterwards).
+name: Deploy to cPanel (FTPS)
+
+on:
+  push:
+    branches: [main]
+    # The server's media/ is CMS-owned; repo-side content edits don't need an
+    # app redeploy here (they still redeploy the GitHub Pages snapshot).
+    paths-ignore:
+      - 'server/media/**'
+  workflow_dispatch:
+
+concurrency:
+  group: cpanel-ftps
+  cancel-in-progress: true
+
+jobs:
+  ftps-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable Corepack (Yarn 4)
+        run: corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+      - name: Build
+        run: yarn build
+      - name: Bundle the CMS endpoint next to the app
+        # cms.php / cms_lib.php live at the docroot root (URL: /cms.php), so a
+        # single FTPS sync uploads them along with the app.
+        run: cp server/cms.php server/cms_lib.php dist/
+      - name: Drop the bundled media copy (the CMS owns media/ on the server)
+        # dist/media exists only for the GitHub Pages snapshot. Uploading it here
+        # would overwrite the live manifest.json and the CMS's own uploads.
+        run: rm -rf dist/media
+      - name: Upload dist/ to cPanel over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps # explicit FTP over TLS on port 21
+          port: 21
+          local-dir: ./dist/
+          # The FTP account is jailed to the subdomain docroot, so ./ = that root.
+          server-dir: ./

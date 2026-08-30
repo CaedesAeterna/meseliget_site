@@ -73,7 +73,8 @@ of that manifest; the live CMS runs only once deployed to the PHP host.
 The Kiadványok page renders books from the manifest, and **"Megrendelem"** currently opens a
 pre-filled order email — a real order path until checkout exists. Each book carries an optional
 `price` (shown when set, otherwise a "coming soon" note). Online purchase needs an **order
-store** — that is when a database enters (MySQL is already in the tárhely.hu plan), sitting
+store** — the flat-file CMS itself needs **no database at all**, so MySQL (already included in
+the tárhely.hu plan) enters only for orders and payment state, sitting
 beside the flat-file CMS with a small PHP API + a Hungarian gateway (átutalás / Barion /
 SimplePay — to be decided). The first title is *"Képzeld el! — Tanítás a képzelet erejével"*
 (Kieran Egan).
@@ -86,12 +87,29 @@ SimplePay — to be decided). The first title is *"Képzeld el! — Tanítás a 
 - Contact details (address, email, phone, tax id, bank, Facebook) are the site's real data.
 
 ## Deployment
-**Staging is live on GitHub Pages** via `.github/workflows/deploy.yml` (push to `main` → build
-→ Pages): <https://caedesaeterna.github.io/meseliget_site/>. This is a static snapshot of the
-committed manifest — no PHP/CMS runs there.
+Two targets, both from `main`:
 
-**Production cutover to meseligetalapitvany.hu is a later, deliberate step.** The path mirrors
-ECA: build → FTPS to the cPanel docroot, with `media/` **excluded** from the sync so the
-CMS-owned content is never clobbered, and a one-time CMS setup on the host.
-**meseligetalapitvany.hu currently serves the live WordPress site** — do not overwrite the
-docroot until the switch is agreed.
+**1. Staging — GitHub Pages** (`.github/workflows/deploy.yml`, live):
+<https://caedesaeterna.github.io/meseliget_site/>. A static snapshot: there is no
+PHP there, so the CMS does not run — the site reads the `media/` copy baked into
+the build.
+
+**2. The real host — cPanel over FTPS** (`.github/workflows/deploy-cpanel.yml`),
+where the CMS actually runs. It uploads `dist/` plus `cms.php`/`cms_lib.php`, and
+**deletes the bundled `dist/media` first** so the deploy can never overwrite the
+CMS-owned `media/` on the server. That tree is uploaded once by
+`.github/workflows/seed-media.yml` (manual run), after which the CMS owns it.
+
+Order of operations for going live:
+1. cPanel: create the **subdomain** (e.g. `uj.meseligetalapitvany.hu`) — the live
+   WordPress on the main domain stays untouched.
+2. cPanel: create an **FTP account jailed to that subdomain's docroot**, and set
+   the domain to **PHP 7.4–8.3** (MultiPHP Manager).
+3. Repo → Settings → Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+   Add these **before** pushing the workflow, or its first run fails.
+4. Push to `main` → the app + CMS deploy. Then run **Seed CMS media** once.
+5. Open `https://<subdomain>/cms.php` and create the admin account (the setup
+   page self-disables afterwards).
+
+Cutover to `meseligetalapitvany.hu` is a later, deliberate step: point the FTP
+account at the main docroot (after backing up the WordPress install).
