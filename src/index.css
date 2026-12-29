@@ -29,6 +29,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The page behind an open gallery picture stays where it is. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* The live site paints the whole page a soft mint (#d6fcf1) and floats white
    content on top — that pastel wash is a big part of the meseliget look. */
 body {

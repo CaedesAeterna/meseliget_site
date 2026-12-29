@@ -9,10 +9,16 @@ node_modules
 # build output
 dist
 
-# CMS admin config (holds the bcrypt password hash — never commit) + transient writes
+# CMS admin config (holds the bcrypt password hash — never commit), its history of
+# removed content, and transient writes
 server/config.php
 meseliget-cms-config.php
-server/media/*.tmp
+meseliget-cms-history
+server/media/.lock
+*.tmp
+
+# Python (scripts/)
+__pycache__
 
 # logs
 *.log

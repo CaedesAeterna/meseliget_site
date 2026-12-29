@@ -1,10 +1,12 @@
 # Build the Vite site and upload it to the cPanel host over FTPS on every push
-# to `main`. The CMS endpoint (cms.php + cms_lib.php) is bundled into the same
-# upload so it deploys too, landing at  https://<host>/cms.php .
+# to `main`. The CMS (server/cms*) is bundled into the same upload so it deploys
+# too, landing at  https://<host>/cms.php .
 #
 # The CMS-owned media/ tree is deliberately NOT uploaded here. It is seeded once
 # by the separate `seed-media.yml` workflow and then owned by the CMS on the
 # server — uploads and the edited manifest.json must survive every redeploy.
+# (seed/ is uploaded: it is what the site shows, and the CMS takes over, for
+# anything the server's manifest does not hold yet.)
 # Note this site's build copies server/media into dist/media (for GitHub Pages,
 # which has no PHP), so the step below deletes that copy before the sync.
 #
@@ -51,10 +53,10 @@ jobs:
         run: yarn install --immutable
       - name: Build
         run: yarn build
-      - name: Bundle the CMS endpoint next to the app
-        # cms.php / cms_lib.php live at the docroot root (URL: /cms.php), so a
-        # single FTPS sync uploads them along with the app.
-        run: cp server/cms.php server/cms_lib.php dist/
+      - name: Bundle the CMS next to the app
+        # The CMS lives at the docroot root (URL: /cms.php), so a single FTPS sync
+        # uploads it along with the app.
+        run: cp server/cms.php server/cms_lib.php server/cms_schema.php server/cms.js server/cms.css dist/
       - name: Drop the bundled media copy (the CMS owns media/ on the server)
         # dist/media exists only for the GitHub Pages snapshot. Uploading it here
         # would overwrite the live manifest.json and the CMS's own uploads.

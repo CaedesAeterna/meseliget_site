@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom'
-import { Container, PageHero } from '../components/ui'
-import { PROJECTS } from '../data/projects'
+import { CardMore, Container, EmptyNote, PageHero } from '../components/ui'
+import { useContent } from '../lib/content'
 
 // Project list — each card links to the project's detail page.
 export default function ProjectsPage() {
+  const { projects, site } = useContent()
   return (
     <>
-      <PageHero title="Projektek" lead="Programjaink és projektjeink a gyerekek, szülők és pedagógusok támogatásáért." />
+      <PageHero title={site.projects.title} lead={site.projects.lead} />
 
       <section className="bg-white">
         <Container className="py-16">
+          {projects.length === 0 && <EmptyNote>Hamarosan új projektekkel jelentkezünk.</EmptyNote>}
           <div className="grid gap-6 md:grid-cols-2">
-            {PROJECTS.map((p) => (
+            {projects.map((p) => (
               <Link
-                key={p.slug}
-                to={`/projektek/${p.slug}`}
+                key={p.id}
+                to={`/projektek/${p.id}`}
                 className="group flex flex-col rounded-2xl border border-aqua/40 bg-mint-soft p-7 transition-all hover:-translate-y-1 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -25,13 +27,8 @@ export default function ProjectsPage() {
                     </span>
                   )}
                 </div>
-                <p className="mt-3 flex-1 leading-relaxed text-muted">{p.summary}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-coral">
-                  Részletek
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </span>
+                <p className="mt-3 flex-1 whitespace-pre-line leading-relaxed text-muted">{p.summary}</p>
+                <CardMore />
               </Link>
             ))}
           </div>

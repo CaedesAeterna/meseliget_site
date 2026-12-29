@@ -2,14 +2,17 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { cpSync, existsSync, readFileSync, statSync } from 'node:fs'
-import { extname, join, normalize } from 'node:path'
+import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// The CMS-owned media tree (hero images, book covers, manifest.json). In dev it
-// is served at /media by the middleware below; for the static build it is copied
-// into dist/media so GitHub Pages (which has no PHP) still ships the content. On
-// the real cPanel host the CMS owns the live media/ next to index.html.
-const MEDIA_ROOT = fileURLToPath(new URL('./server/media', import.meta.url))
+// The site's content, read at runtime (src/lib/content.ts):
+//   server/media/  what the CMS saved: manifest.json and the files it names
+//   server/seed/   what is shown for anything the manifest does not hold yet
+// In dev both are served by the middleware below, and the build copies them into
+// dist/, so GitHub Pages (which has no PHP) ships the content too. On the real
+// cPanel host the CMS owns the live media/ next to index.html.
+const CONTENT_DIRS = ['media', 'seed']
+const contentRoot = (dir: string) => fileURLToPath(new URL(`./server/${dir}`, import.meta.url))
 const MIME: Record<string, string> = {
   '.json': 'application/json',
   '.jpg': 'image/jpeg',
@@ -20,18 +23,20 @@ const MIME: Record<string, string> = {
   '.pdf': 'application/pdf',
 }
 
-// Dev-only: serve server/media at /media so the app can fetch the manifest and
-// images locally, exactly as it will from the host in production.
-function serveMediaDev(): Plugin {
+// Dev-only: serve the content folders so the app can fetch them locally, exactly
+// as it will from the host in production.
+function serveContentDev(): Plugin {
   return {
-    name: 'meseliget-serve-media-dev',
+    name: 'meseliget-serve-content-dev',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!req.url || !req.url.startsWith('/media/')) return next()
-        const rel = decodeURIComponent(req.url.slice('/media/'.length).split('?')[0])
-        const abs = normalize(join(MEDIA_ROOT, rel))
-        if (!abs.startsWith(MEDIA_ROOT)) {
+        const dir = CONTENT_DIRS.find((d) => req.url?.startsWith(`/${d}/`))
+        if (!dir || !req.url) return next()
+        const root = contentRoot(dir)
+        const rel = decodeURIComponent(req.url.slice(dir.length + 2).split('?')[0])
+        const abs = normalize(join(root, rel))
+        if (!abs.startsWith(root + sep)) {
           res.statusCode = 400
           return res.end('bad path')
         }
@@ -47,17 +52,18 @@ function serveMediaDev(): Plugin {
   }
 }
 
-// Build-only: copy server/media into dist/media so the static build carries the
-// content. On a later cPanel cutover the deploy will exclude media/ (the CMS
-// owns the live copy there); on GitHub Pages this baked-in copy is what's served.
-function copyMediaToDist(): Plugin {
+// Build-only: copy the content folders into dist/. On GitHub Pages this baked-in
+// copy is what's served; the cPanel deploy leaves media/ out (deploy-cpanel.yml),
+// because the CMS owns the live one there.
+function copyContentToDist(): Plugin {
   return {
-    name: 'meseliget-copy-media',
+    name: 'meseliget-copy-content',
     apply: 'build',
     closeBundle() {
-      if (!existsSync(MEDIA_ROOT)) return
-      const dest = fileURLToPath(new URL('./dist/media', import.meta.url))
-      cpSync(MEDIA_ROOT, dest, { recursive: true })
+      for (const dir of CONTENT_DIRS) {
+        if (!existsSync(contentRoot(dir))) continue
+        cpSync(contentRoot(dir), fileURLToPath(new URL(`./dist/${dir}`, import.meta.url)), { recursive: true })
+      }
     },
   }
 }
@@ -67,5 +73,5 @@ function copyMediaToDist(): Plugin {
 // subfolder, GitHub Pages, or straight from the filesystem. Mirrors the ECA site.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), serveMediaDev(), copyMediaToDist()],
+  plugins: [react(), tailwindcss(), serveContentDev(), copyContentToDist()],
 })

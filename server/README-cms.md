@@ -1,93 +1,173 @@
 # Meseliget CMS (flat-file, no database)
 
-A single auth-protected PHP endpoint that manages the site's **editable content**
-— the homepage **hero slider** and the **book catalogue** — by editing files on
-disk and `media/manifest.json`. There is **no database**: the manifest *is* the
-database, and there is **one admin user** whose bcrypt hash lives in a config
-file. Ported from the ECA CMS (same auth/CSRF/upload machinery).
+An auth-protected PHP editor for **everything the site says and shows**. It edits
+files on disk: `media/manifest.json` holds the content and the pictures and
+documents it names lie next to it. There is **no database** and **one admin user**
+whose bcrypt hash lives in a config file. The editor itself is in Hungarian.
 
-The React site fetches `media/manifest.json` at runtime, so content changes made
-in the CMS appear on the next page load, **without rebuilding or redeploying** the
-app.
+The React site fetches `media/manifest.json` at runtime, so a change is there on
+the next page load, **without rebuilding or redeploying** the app. From the host it
+travels back into this repository by itself (see *Back to the repository*).
 
+## What can be edited
+| In the menu | What |
+| --- | --- |
+| Projektek, Foglalkozások, Események | any number of them, each with its own page: texts, main picture, buttons, PDF documents, gallery. New ones appear in the list and the site's menu; a project can also be put on the home page |
+| Csapatunk | members with portrait, introduction, motto, professional links |
+| Kiadványok | books: cover, blurb, price |
+| Társközösségek, Támogatók | partner organisations; supporters' logos |
+| Főoldal, Rólunk, Kapcsolat és lábléc | the hero slides and every section's text; contact and bank details, footer documents |
+| Színek | background, main and highlight colour, with a live preview |
+| Előzmények | the last 50 saves, each of which can be restored |
+| Belépési adatok, Súgó | name and password; help for the editor |
+
+Anything can be hidden instead of deleted, lists are ordered with ↑/↓ (events by
+their date). Photos are shrunk in the browser before upload, which also removes the
+place they were taken at.
+
+## Files
 ```
+above the docroot
+├── meseliget-cms-config.php    ← user name + bcrypt hash (created by the setup page)
+└── meseliget-cms-history/      ← the last 50 versions and the files taken off the site
 docroot
 ├── index.html, assets/…        ← the React app (Vite build output)
 ├── cms.php                     ← THE CMS (open this in a browser)
-├── cms_lib.php                 ← helpers used by cms.php
-├── config.sample.php           ← template (real config is created by setup)
-└── media/                      ← CMS-owned; NOT part of the app source
+├── cms_schema.php              ← what can be edited: every list, page and field
+├── cms_lib.php                 ← sign-in, reading and saving, history, uploads
+├── cms.js, cms.css             ← the editor's script and style
+├── seed/                       ← the content the site was built with (deployed)
+│   ├── content.json
+│   └── projects/…, team/…      ← its pictures
+└── media/                      ← CMS-owned; NOT touched by a deploy
     ├── .htaccess               ← blocks script execution here
-    ├── manifest.json           ← the content index
-    ├── hero/…jpg               ← homepage slider images
-    └── books/…png              ← book covers
+    ├── manifest.json           ← the content
+    └── hero/…, books/…, projects/<id>/…, …
 ```
 
 ## Requirements
-- PHP **7.4 – 8.3** (verified end-to-end on 7.4.33). 7.4 is the floor — the code
-  uses arrow functions, `??=` and the array form of `session_set_cookie_params`.
-  No database or `mysqli` needed. Set the domain's version in cPanel →
+- PHP **7.4 – 8.3** (tested end-to-end on both). 7.4 is the floor, so no `match`,
+  `str_contains()`, `?->` or union types. Set the domain's version in cPanel →
   *MultiPHP Manager*.
-- The `fileinfo` extension (on by default) — used to MIME-check uploads.
+- The `fileinfo` extension (on by default) — used to check what an upload really is.
+- `upload_max_filesize` / `post_max_size` limit the uploads; the editor says so
+  before sending. The CMS's own limits: 15 MB a picture, 25 MB a PDF.
 
 ## Content model (`media/manifest.json`)
 ```jsonc
 {
-  "version": 1,
+  "version": 2,                       // 2 = holds everything; see "Seed" below
   "updatedAt": "…",
-  "hero":  [ { "image": "hero/hero-1.jpg", "alt": "" }, … ],   // slider order = array order
-  "books": [ {
-    "id": "kepzeld-el",              // slug, stable across edits
-    "title": "…", "author": "…",
-    "cover": "books/kepzeld-el-cover.png",
-    "blurb": [ "paragraph 1", "paragraph 2" ],
-    "price": null                     // set a string (e.g. "4 900 Ft") to show it
-  } ]
+  "hero": [ { "image": "hero/hero-1.jpg", "alt": "" }, … ],
+  "projects": [ {
+    "id": "erasmus-eca",              // address and folder name; never changes
+    "title": "…", "period": "…", "summary": "…",
+    "image": "projects/erasmus-eca/erasmus-eca.jpg",
+    "body": [ "a paragraph", { "h": "heading" }, { "lead": "…" }, { "list": ["…"] }, { "sig": "…" } ],
+    "links": [ { "label": "…", "href": "https://…" } ],
+    "files": [ { "file": "projects/…/….pdf", "label": "…", "size": 48213 } ],
+    "gallery": [ { "image": "projects/…/….jpg", "alt": "…" } ],
+    "featured": true, "hidden": true
+  } ],
+  "activities": [], "events": [], "team": [], "books": [], "partners": [], "supporters": [],
+  "site": { "home": { … }, "about": { … }, "contact": { … }, "theme": { … }, … }
 }
 ```
-The schema is intentionally small and **additive** — new editable sections
-(news, team, projects) can be added as sibling keys later without disturbing
-what exists.
+- The fields are the ones in `cms_schema.php`; their types are in `src/lib/content.ts`.
+  An item stores only the fields that were filled in.
+- Files are named by the keys **`image`, `cover` and `file`** only. The site, the CMS
+  and the sync script all find them that way.
+- `**bold**` and `[label](address)` stay in the text; the site renders them. There is
+  no HTML anywhere in the content.
+- The manifest is public, **hidden items included**: hidden means "not shown", not
+  "secret".
 
-## Using it
-- **Főoldali diák (hero)**: upload one or more wide banners (the live ones are
-  2050×780), reorder with ↑/↓, set an optional alt text, delete.
-- **Kiadványok (könyvek)**: add a book (title, author, cover, blurb, optional
-  price), edit any field, replace the cover, reorder, delete. Leave *Price*
-  empty to show the "online purchase coming soon" note; set it once the
-  könyvvásárlás flow exists.
+## Seed: from the built-in content to the edited one
+Whatever the manifest does not hold, the site takes from `seed/content.json`. So a
+new host, or a live one after an update, shows complete pages before anyone has
+opened the CMS. The first time someone signs in, the CMS copies the missing parts
+into the manifest, pictures included; from then on only the manifest counts and
+edits to the seed have no effect on that host.
+
+**To make something new editable:**
+1. describe it in `cms_schema.php` — the form, the checks and the saving follow;
+2. give it its first value in `seed/content.json`;
+3. read it on the site (`src/lib/content.ts` for the type, then the page);
+4. raise `CMS_CONTENT_VERSION` (`cms_lib.php`) and `CONTENT_VERSION` (`content.ts`)
+   together, so that the site looks into the seed until the CMS has copied it over.
+
+## History
+Every save is kept as a version above the docroot, and a picture or document that is
+removed or replaced moves there too: off the public site at once, but restorable.
+After 50 saves the oldest versions go, with the files only they needed. *Előzmények
+végleges törlése* drops all of it, for when someone asks for their photo to be gone.
+
+If the folder above the docroot is itself a website, nothing is kept (it would be
+public) and removed files are deleted; set `history` in the config file to a private
+folder to change that.
+
+## Back to the repository
+`.github/workflows/sync-content.yml` makes `server/media/` in this repository a copy
+of the live `media/` and commits every change, so the content has a backup and a
+history, and GitHub Pages shows it. The work is done by `scripts/sync_media.py`, over
+plain HTTPS from the public site: no password, no key on the web host.
+
+**Can the two drift apart?** Only for a while. Every run compares everything anew
+(the manifest byte for byte, each file by its size), so it ends with both the same, or
+red with nothing changed. What remains:
+- **It lags.** GitHub stretches the schedule to every few hours in practice.
+  *Actions → Sync content from the CMS → Run workflow* does it at once.
+- **It can pause.** GitHub switches the schedule off when nothing at all happens in a
+  public repository for 60 days. *Enable workflow* on the same page switches it on
+  again, and the next run catches up.
+- **GitHub reports a failed run, but not one that never started.** So the first page
+  of the CMS says whether the last save has arrived here, and turns red when one has
+  been missing for two days.
+
+What follows from it for the work here:
+- **Don't edit `server/media/` in the repository.** The host is the original; the
+  next sync brings its state back. Use the CMS.
+- The sync commits to `main`, so **`git pull` before you push**.
+- If the repository's content is *newer* than the host's, the run fails instead of
+  undoing it. Either restore the host (`seed-media.yml`) or, if the host is right,
+  start the sync by hand with *accept older* ticked.
+- **The repository is public.** A picture taken off the site also leaves
+  `server/media/`, but stays in the git history.
+
+The other direction exists only for emergencies: `seed-media.yml` uploads
+`server/media/` to a new or damaged host, replacing its manifest. It refuses while the
+host has content that the repository doesn't, unless *overwrite* is ticked.
 
 ## The admin user
-- Exactly **one** admin (no user table, no registration). Username + **bcrypt
-  password hash** live in a config file, ideally **above** the web root
-  (`meseliget-cms-config.php`), else `config.php` next to `cms.php`.
-- **First visit** to `cms.php` shows a one-time **setup** page — pick a username
-  + password (min 8 chars). Setup self-disables once the config exists. If it
-  can't write the file it prints it for you to paste.
-- Sessions use an HttpOnly + Secure + SameSite cookie; **every mutation is
-  CSRF-protected**; uploads are checked by extension **and** sniffed MIME, and
-  `media/.htaccess` blocks execution of anything script-like.
-
-## How content is served — two situations
-- **GitHub Pages (current staging):** there is no PHP, so the CMS does not run
-  there. The build copies `server/media/` into `dist/media/` (see
-  `vite.config.ts`), so Pages serves a **static snapshot**. To change content on
-  staging, edit `server/media/` (manifest/images) and push — the build ships it.
-- **cPanel host (production, later):** `cms.php` runs and **owns the live
-  `media/`** next to `index.html`. The app deploy will **exclude `media/`** so it
-  never clobbers CMS uploads (this mirrors ECA's `deploy-cpanel.yml` +
-  `seed-media.yml` split). Do the one-time setup right after the first upload.
+- Exactly **one** (no user table, no registration). Name and **bcrypt hash** live in
+  a config file, ideally **above** the web root, else `config.php` next to `cms.php`
+  (`config.sample.php` shows the format and the options).
+- **First visit** to `cms.php` shows a one-time **setup** page (password: min 8
+  characters). It disables itself once the config exists. If it can't write the file
+  it prints it for you to paste. Do it right after the first upload.
+- Changing the name or password (*Belépési adatok*) signs out every other browser.
+  Forgotten password: delete the config file on the host and set up again.
+- Sessions use an HttpOnly + Secure + SameSite cookie; **every change is
+  CSRF-protected**; uploads are checked by their content, get a name made by the CMS,
+  and `media/.htaccess` blocks execution of anything script-like. Only addresses that
+  are plainly web, e-mail or phone links are accepted.
+- Two people editing the same thing: the second one to save is told, and decides.
 
 ## Local development
-`yarn dev` serves `server/media/` at `/media` via a Vite middleware, so the app
-fetches the manifest and images locally exactly as it will from the host. To
-exercise the PHP side locally on 7.4:
+`yarn dev` shows the site with the repository's `server/media/` and `server/seed/`.
+To try the CMS, use a built copy; edits stay in `dist/` and vanish with the next build:
 ```bash
-php -S 127.0.0.1:8099 -t server      # then open http://127.0.0.1:8099/cms.php
-# or, pinned to 7.4 without a local PHP:
-docker run --rm -p 8099:8099 -v "$PWD":/app -w /app php:7.4-cli-alpine \
-  php -S 0.0.0.0:8099 -t server
+yarn build && cp server/cms* dist/
+php -S 127.0.0.1:8099 -t dist        # http://127.0.0.1:8099/cms.php
+
+# or pinned to 7.4, without a local PHP:
+docker run --rm -p 127.0.0.1:8099:8099 -v "$PWD":/app -w /app \
+  --user "$(id -u):$(id -g)" php:7.4-cli-alpine \
+  php -S 0.0.0.0:8099 -t dist
 ```
+The setup page then writes `meseliget-cms-config.php` into the repository's folder;
+git ignores it. (No history there, because the folder above `dist/` has an
+`index.html`.)
 
 ## Future: könyvvásárlás (payments)
 Selling books online needs an **order store** — that is the point where a

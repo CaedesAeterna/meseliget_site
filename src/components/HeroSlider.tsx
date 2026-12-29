@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react'
-import { mediaUrl, useManifest, type HeroSlide } from '../lib/manifest'
+import { useContent } from '../lib/content'
 
 // The homepage hero on the live site is a rotating slider of wide (2050×780)
 // photo-collage banners with the "Meseliget Alapítvány" wordmark baked in. The
-// slides now come from the CMS (media/manifest.json) so they are editable
-// without a rebuild. The container keeps the exact image aspect ratio so the
-// banner is never cropped (the wordmark sits at the bottom of each image).
+// container keeps the exact image aspect ratio so the banner is never cropped
+// (the wordmark sits at the bottom of each image).
 export default function HeroSlider() {
-  const { data } = useManifest()
-  const slides: HeroSlide[] = data?.hero ?? []
+  const { hero: slides } = useContent()
   const [i, setI] = useState(0)
-
-  // Reset to the first slide whenever the slide count changes (e.g. after load).
-  useEffect(() => {
-    setI(0)
-  }, [slides.length])
 
   // Auto-advance only when there is more than one slide.
   useEffect(() => {
@@ -23,17 +16,14 @@ export default function HeroSlider() {
     return () => clearInterval(id)
   }, [slides.length])
 
-  // Reserve the banner height while the manifest loads (avoids layout shift).
-  if (slides.length === 0) {
-    return <div className="aspect-[2050/780] w-full bg-mint" />
-  }
+  if (slides.length === 0) return null
 
   return (
     <div className="relative aspect-[2050/780] w-full overflow-hidden bg-white">
       {slides.map((s, idx) => (
         <img
           key={s.image}
-          src={mediaUrl(s.image)}
+          src={s.image}
           alt={s.alt ?? ''}
           aria-hidden={idx !== i}
           className={

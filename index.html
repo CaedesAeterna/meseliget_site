@@ -9,6 +9,16 @@
       content="Meseliget Edukációs és Személyiségfejlesztő Alapítvány — családi, gyerekközpontú, közösségi. Személyközpontú pedagógia sajátos nevelési igényű, érzékeny, tehetséges gyerekeket nevelő családoknak."
     />
     <title>Meseliget Alapítvány</title>
+    <script>
+      // The colours of the last visit, so a colour set in the CMS doesn't flash the
+      // built-in one first (src/lib/theme.ts).
+      try {
+        document.documentElement.style.cssText = localStorage.getItem('meseliget:theme') || ''
+      } catch (e) {}
+      // Ask for the content together with the app, not after it (src/lib/content.ts).
+      window.manifestRequest = fetch('./media/manifest.json', { cache: 'no-cache' })
+      window.manifestRequest.catch(function () {})
+    </script>
   </head>
   <body>
     <div id="root"></div>

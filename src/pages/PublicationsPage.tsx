@@ -1,47 +1,41 @@
-import { Container, PageHero } from '../components/ui'
-import { mediaUrl, useManifest, type Book } from '../lib/manifest'
+import Blocks from '../components/Blocks'
+import { Arrow, Container, EmptyNote, PageHero } from '../components/ui'
+import { useContent, type Book } from '../lib/content'
 
-// The book catalogue comes from the CMS (media/manifest.json). Adding/editing a
-// book is done in cms.php, not here. The `price` field is the hook for the
-// future könyvvásárlás (cart/checkout): for now "Megrendelem" opens a pre-filled
-// order email — a real, working order path until the online purchase flow exists.
-const ORDER_EMAIL = 'meseligetalapitvany@gmail.com'
-
-function orderHref(title: string) {
+// The `price` field is the hook for the future könyvvásárlás (cart/checkout): for
+// now "Megrendelem" opens a pre-filled order email — a real, working order path
+// until the online purchase flow exists.
+function orderHref(email: string, title: string) {
   const subject = encodeURIComponent(`Könyvrendelés: ${title}`)
   const body = encodeURIComponent(
     `Kedves Meseliget Alapítvány!\n\nSzeretném megrendelni a következő könyvet: ${title}.\n\nNév:\nCím:\nPéldányszám:\n\nKöszönettel:`,
   )
-  return `mailto:${ORDER_EMAIL}?subject=${subject}&body=${body}`
+  return `mailto:${email}?subject=${subject}&body=${body}`
 }
 
-function BookCard({ book }: { book: Book }) {
+function BookCard({ book, email }: { book: Book; email: string }) {
   return (
     <article className="grid items-center gap-8 rounded-3xl border border-aqua/40 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[minmax(0,320px)_1fr]">
       <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl shadow-md ring-1 ring-black/5">
-        <img src={mediaUrl(book.cover)} alt={`${book.title} — borító`} className="block h-full w-full object-cover" />
+        <img src={book.cover} alt={`${book.title} — borító`} className="block h-full w-full object-cover" />
       </div>
       <div>
         <h3 className="font-display text-2xl font-bold text-ink">{book.title}</h3>
         {book.author && <p className="mt-1 text-brand">{book.author}</p>}
-        <div className="mt-5 space-y-4 leading-relaxed text-ink/90">
-          {book.blurb.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
+        <Blocks blocks={book.blurb} className="mt-5" />
         <div className="mt-7 flex flex-wrap items-center gap-4">
           {/* NOTE: online purchase (cart + checkout) plugs in here. For now this is
               a real order-by-email link. When commerce is added, swap this for the
               add-to-cart / buy handler and show `book.price`. */}
-          <a
-            href={orderHref(book.title)}
-            className="inline-flex items-center gap-2 rounded-full bg-coral px-7 py-3 font-display text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-coral-dark"
-          >
-            Megrendelem
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </a>
+          {email && (
+            <a
+              href={orderHref(email, book.title)}
+              className="inline-flex items-center gap-2 rounded-full bg-coral px-7 py-3 font-display text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-coral-dark"
+            >
+              Megrendelem
+              <Arrow />
+            </a>
+          )}
           {book.price ? (
             <span className="font-display text-lg font-semibold text-ink">{book.price}</span>
           ) : (
@@ -54,36 +48,25 @@ function BookCard({ book }: { book: Book }) {
 }
 
 export default function PublicationsPage() {
-  const { data, error } = useManifest()
-  const books = data?.books ?? []
-
+  const { books, site } = useContent()
   return (
     <>
-      <PageHero
-        title="Kiadványok"
-        lead="Könyvek a Meseliget gondozásában — szakmai kiadványok szülőknek, pedagógusoknak, gyerekekkel foglalkozó szakembereknek."
-      />
+      <PageHero title={site.books.title} lead={site.books.lead} />
 
-      <section className="bg-white">
-        <Container className="py-14">
-          <p className="mx-auto max-w-3xl text-center leading-relaxed text-ink/85">
-            Olyan szakmai könyvek fordítását támogatjuk, amelyek kulcsfontosságúak és hasznosak
-            lehetnek szülőknek, pedagógusoknak és gyerekekkel foglalkozó szakembereknek: segítő,
-            módszertani kiadványok, amelyeket már kipróbáltak, alkalmaztak sajátos nevelési igényű
-            gyerekekkel — és valós eredmények születtek használatuk során.
-          </p>
-        </Container>
-      </section>
+      {site.books.body.length > 0 && (
+        <section className="bg-white">
+          <Container className="py-14">
+            <Blocks blocks={site.books.body} className="mx-auto max-w-3xl text-center" />
+          </Container>
+        </section>
+      )}
 
       <section className="bg-mint">
         <Container className="space-y-10 py-14">
-          {data === null && !error ? (
-            <p className="text-center text-muted">Betöltés…</p>
-          ) : books.length === 0 ? (
-            <p className="text-center text-muted">Hamarosan új kiadványokkal jelentkezünk.</p>
-          ) : (
-            books.map((b) => <BookCard key={b.id} book={b} />)
-          )}
+          {books.length === 0 && <EmptyNote>Hamarosan új kiadványokkal jelentkezünk.</EmptyNote>}
+          {books.map((b) => (
+            <BookCard key={b.id} book={b} email={site.contact.email} />
+          ))}
         </Container>
       </section>
     </>
