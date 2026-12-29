@@ -1,6 +1,6 @@
 {
     "version": 2,
-    "updatedAt": "2026-12-29T21:42:13+00:00",
+    "updatedAt": "2026-12-29T21:43:20+00:00",
     "hero": [
         {
             "image": "hero/hero-1.jpg",
@@ -396,7 +396,7 @@
             "teamButton": "Csapatunk"
         },
         "contact": {
-            "title": "Kapcsolattest",
+            "title": "Kapcsolat",
             "lead": "Vedd fel velünk a kapcsolatot — szívesen segítünk megtalálni a megfelelő programot.",
             "org": "Meseliget Edukációs és Személyiségfejlesztő Alapítvány",
             "address": "1149 Budapest, Angol u. 83.",
