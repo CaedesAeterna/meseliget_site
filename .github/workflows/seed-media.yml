@@ -1,21 +1,25 @@
-# One-time (manual) seed of the CMS-owned media tree to the cPanel host.
+# Put the repository's copy of the content on the cPanel host (manual run only).
 #
-# Run this ONCE, from the Actions tab -> "Seed CMS media" -> "Run workflow",
-# right after the first cPanel deploy. It uploads server/media/ (the hero
-# images, book covers, .htaccess and manifest.json) to  <docroot>/media/ .
+# Two uses, both from the Actions tab -> "Seed CMS media" -> "Run workflow":
+#   - a new host: once, right after the first deploy;
+#   - a restore: if the server's content is lost or damaged, this puts back the
+#     state of the last sync (sync-content.yml keeps server/media/ up to date).
 #
-# After that the CMS owns media/ on the server: it edits manifest.json and adds
-# or removes files there. Do NOT run this again unless you deliberately want to
-# reset content back to the repo's committed seed — the repo's manifest.json is
-# a stale snapshot, so treat this as a bootstrap, not a sync. (It only uploads,
-# never deletes, so CMS-added files are not destroyed by a re-run.)
+# It REPLACES the live manifest.json. So it stops if the server has content that the
+# repository doesn't; run "Sync content from the CMS" first, or tick "overwrite" to
+# drop that content. It uploads every file and deletes none, so pictures added in the
+# CMS in the meantime stay on the server, only unused.
 #
-# Uses the same FTP secrets as deploy-cpanel.yml. Its own sync-state file lives
-# inside media/, separate from the app deploy's, so the two never conflict.
+# Uses the same FTP secrets as deploy-cpanel.yml.
 name: Seed CMS media
 
 on:
   workflow_dispatch:
+    inputs:
+      overwrite:
+        description: "Replace the server's content even if the repository doesn't have it"
+        type: boolean
+        default: false
 
 concurrency:
   group: cpanel-seed-media
@@ -23,8 +27,13 @@ concurrency:
 jobs:
   seed:
     runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://uj.meseligetalapitvany.hu' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Stop if the server has content of its own
+        if: ${{ !inputs.overwrite }}
+        run: python3 scripts/sync_media.py "$SITE_URL" --check
       - name: Upload server/media/ to <docroot>/media/ over FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -35,3 +44,7 @@ jobs:
           port: 21
           local-dir: ./server/media/
           server-dir: ./media/
+          # The action skips every file that its state file lists from an earlier
+          # run, without looking whether the server still has it. A restore must
+          # not, so each run gets a state file of its own (it stays in media/).
+          state-name: .seed-state-${{ github.run_id }}.json

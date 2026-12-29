@@ -1,0 +1,66 @@
+# Bring what was edited in the CMS back into the repository: server/media/ becomes
+# a copy of the live media/, and every change there a commit. That is the backup
+# and the history of the content, and what GitHub Pages shows.
+#
+# A green run means that the two are the same. A red one has changed nothing, and
+# GitHub notifies whoever last changed the `cron` line below.
+#
+# The CMS cannot start this itself without a GitHub key on the web host, so it runs
+# on a schedule. GitHub treats the times below as a wish: on the ECA repository the
+# same schedule really ran every 3 to 15 hours. To have a change here at once:
+# Actions -> "Sync content from the CMS" -> Run workflow.
+#
+# GitHub switches the schedule off when nothing at all happens in a public repository
+# for 60 days (Actions -> this workflow -> "Enable workflow" switches it on again).
+# Nothing is lost by a pause, because every run compares everything anew. The first
+# page of the CMS says when the repository has fallen behind, whatever the reason.
+#
+# It reads the public site over HTTPS (scripts/sync_media.py) and needs no secret.
+# If the site moves, set the repository variable SITE_URL to the new address
+# (Settings -> Secrets and variables -> Actions -> Variables).
+name: Sync content from the CMS
+
+on:
+  schedule:
+    - cron: '7-59/10 * * * *' # off the full hour, when GitHub is busiest
+  workflow_dispatch:
+    inputs:
+      accept_older:
+        description: "Take the server's content even if it is older than the repository's"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # commit the content
+  actions: write # start the Pages deploy
+
+concurrency:
+  group: content-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://uj.meseligetalapitvany.hu' }}
+      ACCEPT_OLDER: ${{ inputs.accept_older && '--accept-older' || '' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch what changed on the server
+        run: python3 scripts/sync_media.py "$SITE_URL" $ACCEPT_OLDER
+      - name: Commit it
+        run: |
+          git add --force server/media # no ignore rule may hide a picture
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "content: sync from the CMS"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          # A push made with this token starts no workflow, so ask for the Pages
+          # deploy. The host needs none: it has this content already.
+          gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"
